@@ -3,12 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>OptiRed | Investigación Operativa</title>
+    <title>OptiRed — Investigación Operativa</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <header>
-        <h1>OptiRed · Optimización de redes</h1>
+        <h1>OptiRed — Investigación Operativa</h1>
         <p>Investigación Operativa I · Caso 6 · Cadena de farmacias del eje troncal</p>
     </header>
 
@@ -21,6 +21,7 @@
             <div id="inputs"></div>
             <div class="actions">
                 <button id="add" class="secondary">+ Añadir fila</button>
+                <button id="clear" class="secondary" hidden>Limpiar datos</button>
                 <button id="reset" class="secondary">Cargar datos del proyecto</button>
                 <button id="solve">Calcular y validar</button>
                 <button id="print" class="secondary">Imprimir / PDF</button>
@@ -32,6 +33,8 @@
 
     <footer>Modelo académico · Cálculos locales · Sin conexión a internet</footer>
 
+    <script src="transport.js" defer></script>
+    <script src="assignment.js" defer></script>
     <script src="app.js" defer></script>
 </body>
 </html>
