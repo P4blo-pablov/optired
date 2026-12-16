@@ -140,6 +140,8 @@ const MAX_CRASH_COMBINATIONS = 500000;
 let currentMode = MODES.TRANSPORT;
 let transportState = null;
 let assignmentState = null;
+const newExerciseModes = new Set();
+const tableDrafts = new Map();
 
 // =============================================================================
 // Utilidades DOM y formato
@@ -212,6 +214,7 @@ function getInitialRows(mode) {
 
 function cloneTransportBase() {
     return {
+        isNewExercise: false,
         objective: BASE_TRANSPORT.objective,
         qtyUnit: BASE_TRANSPORT.qtyUnit,
         costUnit: BASE_TRANSPORT.costUnit,
@@ -225,8 +228,25 @@ function cloneTransportBase() {
     };
 }
 
+function createEmptyTransportState() {
+    return {
+        isNewExercise: true,
+        objective: '',
+        qtyUnit: '',
+        costUnit: '',
+        qtyContext: '',
+        costContext: '',
+        fictitiousPenalty: '',
+        requireFullRealDemand: false,
+        origins: Array.from({ length: 3 }, () => ({ name: '', supply: '' })),
+        destinations: Array.from({ length: 3 }, () => ({ name: '', demand: '' })),
+        costs: Array.from({ length: 3 }, () => new Array(3).fill(''))
+    };
+}
+
 function cloneAssignmentBase() {
     return {
+        isNewExercise: false,
         objective: BASE_ASSIGNMENT.objective,
         variant: BASE_ASSIGNMENT.variant,
         unit: BASE_ASSIGNMENT.unit,
@@ -236,6 +256,22 @@ function cloneAssignmentBase() {
         tasks: [...BASE_ASSIGNMENT.tasks],
         matrix: BASE_ASSIGNMENT.matrix.map((row) =>
             row.map((val) => ({ value: val, forbidden: false }))
+        )
+    };
+}
+
+function createEmptyAssignmentState() {
+    return {
+        isNewExercise: true,
+        objective: '',
+        variant: '',
+        unit: '',
+        fictitiousPenalty: '',
+        requireAllRealTasks: false,
+        resources: new Array(3).fill(''),
+        tasks: new Array(3).fill(''),
+        matrix: Array.from({ length: 3 }, () =>
+            Array.from({ length: 3 }, () => ({ value: '', forbidden: false }))
         )
     };
 }
@@ -293,6 +329,7 @@ function renderTransportEditor() {
             <label class="config-field">
                 Objetivo
                 <select id="t-objective">
+                    <option value="" ${st.objective === '' ? 'selected' : ''}>Seleccione...</option>
                     <option value="min" ${st.objective === 'min' ? 'selected' : ''}>Minimización de costos</option>
                     <option value="max" ${st.objective === 'max' ? 'selected' : ''}>Maximización de beneficios</option>
                 </select>
@@ -351,10 +388,18 @@ function syncTransportStateFromDom() {
     if (!objEl) {
         return;
     }
-    transportState.objective = objEl.value === 'max' ? 'max' : 'min';
-    transportState.qtyUnit = ($('t-qty-unit')?.value ?? '').trim() || 'unidades';
-    transportState.costUnit = ($('t-cost-unit')?.value ?? '').trim() || 'Bs';
-    transportState.fictitiousPenalty = $('t-penalty')?.value ?? '0';
+    transportState.objective = transportState.isNewExercise
+        ? objEl.value
+        : (objEl.value === 'max' ? 'max' : 'min');
+    transportState.qtyUnit = transportState.isNewExercise
+        ? ($('t-qty-unit')?.value ?? '').trim()
+        : (($('t-qty-unit')?.value ?? '').trim() || 'unidades');
+    transportState.costUnit = transportState.isNewExercise
+        ? ($('t-cost-unit')?.value ?? '').trim()
+        : (($('t-cost-unit')?.value ?? '').trim() || 'Bs');
+    transportState.fictitiousPenalty = transportState.isNewExercise
+        ? ($('t-penalty')?.value ?? '').trim()
+        : ($('t-penalty')?.value ?? '0');
     transportState.requireFullRealDemand = Boolean($('t-require-demand')?.checked);
 
     transportState.origins.forEach((orig, i) => {
@@ -430,6 +475,7 @@ function renderAssignmentEditor() {
             <label class="config-field">
                 Objetivo
                 <select id="a-objective">
+                    <option value="" ${st.objective === '' ? 'selected' : ''}>Seleccione...</option>
                     <option value="min" ${st.objective === 'min' ? 'selected' : ''}>Minimización (costo / tiempo)</option>
                     <option value="max" ${st.objective === 'max' ? 'selected' : ''}>Maximización (ganancia / beneficio)</option>
                 </select>
@@ -437,6 +483,7 @@ function renderAssignmentEditor() {
             <label class="config-field">
                 Variante del método húngaro
                 <select id="a-variant">
+                    <option value="" ${st.variant === '' ? 'selected' : ''}>Seleccione...</option>
                     <option value="classic" ${st.variant === 'classic' ? 'selected' : ''}>Húngaro clásico</option>
                     <option value="labels" ${st.variant === 'labels' ? 'selected' : ''}>Húngaro por etiquetas y caminos alternantes</option>
                 </select>
@@ -484,10 +531,18 @@ function syncAssignmentStateFromDom() {
     if (!objEl) {
         return;
     }
-    assignmentState.objective = objEl.value === 'max' ? 'max' : 'min';
-    assignmentState.variant = $('a-variant')?.value === 'labels' ? 'labels' : 'classic';
-    assignmentState.unit = ($('a-unit')?.value ?? '').trim() || 'unidades';
-    assignmentState.fictitiousPenalty = $('a-penalty')?.value ?? '0';
+    assignmentState.objective = assignmentState.isNewExercise
+        ? objEl.value
+        : (objEl.value === 'max' ? 'max' : 'min');
+    assignmentState.variant = assignmentState.isNewExercise
+        ? ($('a-variant')?.value ?? '')
+        : ($('a-variant')?.value === 'labels' ? 'labels' : 'classic');
+    assignmentState.unit = assignmentState.isNewExercise
+        ? ($('a-unit')?.value ?? '').trim()
+        : (($('a-unit')?.value ?? '').trim() || 'unidades');
+    assignmentState.fictitiousPenalty = assignmentState.isNewExercise
+        ? ($('a-penalty')?.value ?? '').trim()
+        : ($('a-penalty')?.value ?? '0');
     assignmentState.requireAllRealTasks = Boolean($('a-require-tasks')?.checked);
 
     assignmentState.resources.forEach((_, i) => {
@@ -511,6 +566,19 @@ function syncAssignmentStateFromDom() {
 }
 
 function switchTab(mode, options = {}) {
+    if (currentMode !== mode && newExerciseModes.has(currentMode)
+        && currentMode !== MODES.TRANSPORT && currentMode !== MODES.ASSIGNMENT) {
+        const draft = { rows: readInputRows() };
+        if (currentMode === MODES.CRASHING) draft.target = $('target')?.value ?? '';
+        if (currentMode === MODES.MST) draft.nodes = $('nodes')?.value ?? '';
+        tableDrafts.set(currentMode, draft);
+    }
+
+    if (options.resetData) {
+        newExerciseModes.delete(mode);
+        tableDrafts.delete(mode);
+    }
+
     currentMode = mode;
 
     $('tabs').innerHTML = TAB_ORDER
@@ -547,10 +615,11 @@ function switchTab(mode, options = {}) {
         return;
     }
 
+    const draft = tableDrafts.get(mode);
     const extraControl = mode === MODES.CRASHING
-        ? '<label>Plazo objetivo (días): <input id="target" type="number" min="0" step="1" value="30"></label>'
+        ? `<label>Plazo objetivo (días): <input id="target" type="number" min="0" step="1" value="${escapeHtml(draft?.target ?? '30')}"></label>`
         : mode === MODES.MST
-            ? '<label>Nodos (separados por coma): <input id="nodes" class="nodes-input" value="B,C,D,E,F,G"></label>'
+            ? `<label>Nodos (separados por coma): <input id="nodes" class="nodes-input" value="${escapeHtml(draft?.nodes ?? 'B,C,D,E,F,G')}"></label>`
             : '';
 
     const tableHeaders = TAB_HEADERS[mode].map((header) => `<th>${header}</th>`).join('');
@@ -571,7 +640,8 @@ function switchTab(mode, options = {}) {
         <p class="muted">${helperText}</p>
     `;
 
-    getInitialRows(mode).forEach(addRow);
+    const rows = draft?.rows ?? getInitialRows(mode);
+    rows.forEach(addRow);
     $('out').innerHTML = '';
 }
 
@@ -2274,6 +2344,30 @@ function clearCurrentMatrix() {
     }
 }
 
+function startNewExercise() {
+    if (!window.confirm(`¿Eliminar los datos actuales del módulo «${TAB_NAMES[currentMode]}» e iniciar un ejercicio nuevo?`)) {
+        return;
+    }
+
+    if (currentMode === MODES.TRANSPORT) {
+        transportState = createEmptyTransportState();
+        renderTransportEditor();
+    } else if (currentMode === MODES.ASSIGNMENT) {
+        assignmentState = createEmptyAssignmentState();
+        renderAssignmentEditor();
+    } else {
+        newExerciseModes.add(currentMode);
+        const rows = Array.from({ length: 3 }, () => new Array(TAB_HEADERS[currentMode].length).fill(''));
+        const draft = { rows };
+        if (currentMode === MODES.CRASHING) draft.target = '';
+        if (currentMode === MODES.MST) draft.nodes = '';
+        tableDrafts.set(currentMode, draft);
+        switchTab(currentMode);
+    }
+
+    $('out').innerHTML = '';
+}
+
 function handleSolve() {
     try {
         let bodyHtml;
@@ -2329,6 +2423,7 @@ function handleSolve() {
 }
 
 $('add').addEventListener('click', () => addRow());
+$('new-exercise').addEventListener('click', startNewExercise);
 if ($('clear')) {
     $('clear').addEventListener('click', clearCurrentMatrix);
 }
