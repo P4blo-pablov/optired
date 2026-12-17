@@ -3,36 +3,171 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>OptiRed — Investigación Operativa</title>
+    <meta name="theme-color" content="#082B49">
+    <meta name="description" content="OptiRed, plataforma interactiva de optimización empresarial e Investigación Operativa.">
+    <title>OptiRed — Plataforma de Optimización Empresarial</title>
+    <link rel="icon" type="image/png" href="assets/img/icono-optired.png">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <header>
-        <h1>OptiRed — Investigación Operativa</h1>
-        <p>Investigación Operativa I · Caso 6 · Cadena de farmacias del eje troncal</p>
-    </header>
+    <section id="landing-screen" class="landing-screen">
+        <header class="landing-header">
+            <a class="brand brand-light" href="#" aria-label="OptiRed, inicio">
+                <img src="assets/img/logo-optired.png" alt="OptiRed">
+            </a>
+            <span class="landing-tag"><span class="status-dot"></span> Optimización para mejores decisiones</span>
+        </header>
 
-    <main>
-        <nav id="tabs"></nav>
-
-        <section>
-            <h2 id="heading"></h2>
-            <p id="desc"></p>
-            <div id="inputs"></div>
-            <div class="actions">
-                <button id="add" class="secondary">+ Añadir fila</button>
-                <button id="new-exercise" class="secondary">+ Nuevo ejercicio</button>
-                <button id="clear" class="secondary" hidden>Limpiar datos</button>
-                <button id="reset" class="secondary">Cargar datos del proyecto</button>
-                <button id="solve">Calcular y validar</button>
-                <button id="print" class="secondary">Imprimir / PDF</button>
+        <main class="landing-main">
+            <div class="landing-copy">
+                <p class="eyebrow"><span class="eyebrow-line"></span> INVESTIGACIÓN OPERATIVA APLICADA</p>
+                <h1>Plataforma de<br><span>Optimización Empresarial</span></h1>
+                <p class="landing-subtitle">Herramienta interactiva para analizar tiempos, costos, asignación y conectividad en organizaciones.</p>
+                <p class="landing-description">Convierte datos operativos en decisiones más claras. Explora modelos que ayudan a planificar proyectos, distribuir recursos y diseñar redes eficientes en empresas de distintos sectores.</p>
+                <button id="enter-platform" class="button button-primary button-large" type="button">
+                    Ingresar a la plataforma
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+                <div class="landing-proof"><span class="proof-icon">✓</span> Modelos interactivos <span class="proof-separator">·</span> Cálculo local y sin conexión</div>
             </div>
-        </section>
+            <div class="landing-art">
+                <div class="art-glow"></div>
+                <img src="assets/img/hero-optired.png" alt="Red de organizaciones conectada a herramientas de análisis y optimización">
+                <div class="art-caption"><span class="caption-mark">↗</span><span><strong>Decisiones conectadas</strong><small>Datos que impulsan resultados</small></span></div>
+            </div>
+        </main>
 
-        <div id="out" aria-live="polite"></div>
-    </main>
+        <footer class="industries">
+            <div class="industries-heading"><span>OPTIMIZACIÓN PARA CADA INDUSTRIA</span><i></i></div>
+            <div class="industry-list">
+                <div class="industry-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM9 5V3h6v2M12 9v7M8.5 12.5h7"/></svg><span>Farmacias</span></div>
+                <div class="industry-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v10H3zM2 10l2-6h16l2 6M8 20v-6h8v6M7 8v2m5-2v2m5-2v2"/></svg><span>Supermercados</span></div>
+                <div class="industry-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M8 21v-7h8v7M12 6v5m-2.5-2.5h5"/></svg><span>Hospitales</span></div>
+                <div class="industry-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 3V9l6 3V5h6v16zM7 17h2m3 0h2m3-8h2m-2 4h2"/></svg><span>Manufactura</span></div>
+                <div class="industry-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7zM7 18a2 2 0 1 0 4 0m5 0a2 2 0 1 0 4 0"/></svg><span>Logística</span></div>
+                <div class="industry-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M8 4v5m8-5v5M7 14h3m4 0h3m-10 3h3"/></svg><span>Distribución</span></div>
+            </div>
+            <div class="landing-footnote">OPTired <span>·</span> Tecnología para decidir mejor</div>
+        </footer>
+    </section>
 
-    <footer>Modelo académico · Cálculos locales · Sin conexión a internet</footer>
+    <div id="app-shell" class="app-shell" hidden>
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-brand">
+                <a class="brand" href="#" data-view="home" aria-label="OptiRed, inicio">
+                    <img class="brand-full" src="assets/img/logo-optired.png" alt="OptiRed">
+                    <img class="brand-icon" src="assets/img/icono-optired.png" alt="">
+                </a>
+                <button id="sidebar-collapse" class="icon-button sidebar-collapse" type="button" aria-label="Contraer menú" title="Contraer menú">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M5 4v16"/></svg>
+                </button>
+            </div>
+            <div class="sidebar-label">ESPACIO DE TRABAJO</div>
+            <nav id="tabs" class="sidebar-nav" aria-label="Navegación principal"></nav>
+            <div class="sidebar-bottom">
+                <div class="sidebar-local"><span class="local-icon">✓</span><span>Procesamiento local<small>Tus datos permanecen aquí</small></span></div>
+                <button class="nav-link" type="button" data-view="presentation">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-9 9M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>
+                    <span>Volver a la presentación</span>
+                </button>
+            </div>
+        </aside>
+        <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+        <div class="app-main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="sidebar-open" class="icon-button sidebar-open" type="button" aria-label="Abrir menú">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                    </button>
+                    <span class="breadcrumb">OptiRed <span>/</span> <strong id="view-breadcrumb">Inicio</strong></span>
+                </div>
+                <div class="topbar-right"><span class="online-indicator"></span><span>Modo sin conexión</span><img src="assets/img/icono-optired.png" alt="" class="topbar-icon"></div>
+            </header>
+
+            <main class="content-area">
+                <section id="home-screen" class="home-screen">
+                    <div class="welcome-banner">
+                        <div class="welcome-copy">
+                            <p class="eyebrow"><span class="eyebrow-line"></span> CENTRO DE OPTIMIZACIÓN</p>
+                            <h1>Bienvenido a <span>OptiRed</span></h1>
+                            <p>Modela tus operaciones, compara escenarios y encuentra soluciones para tomar decisiones con confianza.</p>
+                            <div class="welcome-meta"><span class="welcome-check">✓</span> Seis modelos de Investigación Operativa, una plataforma.</div>
+                        </div>
+                        <img src="assets/img/hero-optired.png" alt="" class="welcome-art">
+                    </div>
+
+                    <div class="section-heading">
+                        <div><p class="eyebrow">HERRAMIENTAS</p><h2>Explora los modelos</h2><p>Elige un método para comenzar a trabajar con tus datos.</p></div>
+                        <span class="model-count"><strong>06</strong> modelos disponibles</span>
+                    </div>
+                    <div class="model-grid">
+                        <button class="model-card" type="button" data-tab="4">
+                            <span class="model-icon icon-transport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5v5H4zM15 6h5v5h-5zM9 8.5h6M4 15h5v5H4zM15 15h5v5h-5zM9 17.5h6M6.5 11v4m11-4v4"/></svg></span>
+                            <span class="model-card-content"><strong>Transporte</strong><small>Optimiza la distribución de productos entre orígenes y destinos.</small><span class="model-link">Abrir modelo <b>→</b></span></span>
+                            <svg class="card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                        </button>
+                        <button class="model-card" type="button" data-tab="5">
+                            <span class="model-icon icon-assignment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1.5 1.5L8 4.5M4 12l1.5 1.5L8 10.5M4 18l1.5 1.5L8 16.5"/></svg></span>
+                            <span class="model-card-content"><strong>Asignación</strong><small>Asigna recursos y tareas con el mejor costo o beneficio.</small><span class="model-link">Abrir modelo <b>→</b></span></span>
+                            <svg class="card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                        </button>
+                        <button class="model-card" type="button" data-tab="0">
+                            <span class="model-icon icon-cpm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="m7 10.5 3-3m4 0 3 3m0 3-3 3m-4 0-3-3"/></svg></span>
+                            <span class="model-card-content"><strong>CPM</strong><small>Planifica proyectos y detecta la ruta crítica y sus holguras.</small><span class="model-link">Abrir modelo <b>→</b></span></span>
+                            <svg class="card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                        </button>
+                        <button class="model-card" type="button" data-tab="1">
+                            <span class="model-icon icon-pert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V6m0 12h16M7 15l4-5 3 2 5-7"/><path d="M16 5h3v3"/></svg></span>
+                            <span class="model-card-content"><strong>PERT</strong><small>Estima la duración de proyectos con tiempos inciertos.</small><span class="model-link">Abrir modelo <b>→</b></span></span>
+                            <svg class="card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                        </button>
+                        <button class="model-card" type="button" data-tab="2">
+                            <span class="model-icon icon-cost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 16l4-5 3 2 5-7"/><path d="M14 6h4v4"/></svg></span>
+                            <span class="model-card-content"><strong>Compresión de costos</strong><small>Reduce la duración del proyecto al menor costo adicional.</small><span class="model-link">Abrir modelo <b>→</b></span></span>
+                            <svg class="card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                        </button>
+                        <button class="model-card" type="button" data-tab="3">
+                            <span class="model-icon icon-mst"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="m7 7 3.5 8M17 7l-3.5 8M7.5 6h9"/></svg></span>
+                            <span class="model-card-content"><strong>Árbol de expansión mínima</strong><small>Conecta todos los nodos con el costo total más bajo.</small><span class="model-link">Abrir modelo <b>→</b></span></span>
+                            <svg class="card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                        </button>
+                    </div>
+                    <div class="home-footer"><span>Caso demostrativo: sector farmacéutico</span><button type="button" data-view="about">Conoce la plataforma <span>→</span></button></div>
+                </section>
+
+                <section id="workspace-screen" class="workspace-screen" hidden>
+                    <div class="workspace-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> MODELO DE OPTIMIZACIÓN</p><h1 id="heading"></h1><p id="desc"></p></div><button class="button button-quiet workspace-home" type="button" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Inicio</button></div>
+                    <section class="workspace-panel">
+                        <div id="inputs"></div>
+                        <div class="actions">
+                            <button id="add" class="button button-secondary" type="button">+ Añadir fila</button>
+                            <button id="new-exercise" class="button button-secondary" type="button">+ Nuevo ejercicio</button>
+                            <button id="clear" class="button button-secondary" type="button" hidden>Limpiar datos</button>
+                            <button id="reset" class="button button-secondary" type="button">Cargar datos del proyecto</button>
+                            <button id="solve" class="button button-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg> Resolver</button>
+                            <button id="print" class="button button-quiet print-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4m-10 9H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2m-10-3h10v6H7z"/></svg> Imprimir / PDF</button>
+                        </div>
+                    </section>
+                    <div id="out" aria-live="polite"></div>
+                    <p class="workspace-disclaimer">Caso demostrativo: sector farmacéutico <span>·</span> Los modelos admiten datos de cualquier organización.</p>
+                </section>
+
+                <section id="about-screen" class="about-screen" hidden>
+                    <div class="about-card">
+                        <img src="assets/img/logo-optired.png" alt="OptiRed" class="about-logo">
+                        <p class="eyebrow"><span class="eyebrow-line"></span> SOBRE LA PLATAFORMA</p>
+                        <h1>Decisiones optimizadas.<br><span>Operaciones más inteligentes.</span></h1>
+                        <p>OptiRed acerca la Investigación Operativa a organizaciones que desean planificar mejor y utilizar sus recursos de forma eficiente. Compara alternativas, comprende cada cálculo y convierte problemas reales en decisiones fundamentadas.</p>
+                        <div class="about-features"><div><strong>06</strong><span>modelos operativos</span></div><div><strong>100%</strong><span>procesamiento local</span></div><div><strong>∞</strong><span>sectores aplicables</span></div></div>
+                        <button type="button" class="button button-primary" data-view="home">Explorar los modelos <span>→</span></button>
+                    </div>
+                    <img src="assets/img/hero-optired.png" alt="" class="about-art">
+                </section>
+            </main>
+            <footer class="app-footer"><span>OptiRed <span class="footer-separator">·</span> Plataforma de Optimización Empresarial</span><span>Procesamiento local <i class="online-indicator"></i></span></footer>
+        </div>
+    </div>
 
     <script src="transport.js" defer></script>
     <script src="assignment.js" defer></script>

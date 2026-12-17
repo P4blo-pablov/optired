@@ -81,6 +81,17 @@ const TAB_DESCRIPTIONS = [
     'Encuentra la asignación óptima uno a uno mediante el método húngaro clásico o por etiquetas duales y caminos alternantes.'
 ];
 
+const NAV_ITEMS = [
+    { view: 'home', label: 'Inicio', icon: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' },
+    { mode: MODES.TRANSPORT, label: 'Transporte', icon: '<path d="M4 6h5v5H4zM15 6h5v5h-5zM9 8.5h6M4 15h5v5H4zM15 15h5v5h-5zM9 17.5h6M6.5 11v4m11-4v4"/>' },
+    { mode: MODES.ASSIGNMENT, label: 'Asignación', icon: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1.5 1.5L8 4.5M4 12l1.5 1.5L8 10.5M4 18l1.5 1.5L8 16.5"/>' },
+    { mode: MODES.CPM, label: 'CPM', icon: '<circle cx="5" cy="12" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="m7 10.5 3-3m4 0 3 3m0 3-3 3m-4 0-3-3"/>' },
+    { mode: MODES.PERT, label: 'PERT', icon: '<path d="M4 18V6m0 12h16M7 15l4-5 3 2 5-7m-3 0h3v3"/>' },
+    { mode: MODES.CRASHING, label: 'Compresión de costos', icon: '<path d="M4 19h16M6 16l4-5 3 2 5-7m-4 0h4v4"/>' },
+    { mode: MODES.MST, label: 'Árbol de expansión mínima', icon: '<circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="m7 7 3.5 8M17 7l-3.5 8M7.5 6h9"/>' },
+    { view: 'about', label: 'Acerca de la plataforma', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>' }
+];
+
 const BASE_TRANSPORT = {
     objective: 'min',
     qtyUnit: 'cajas',
@@ -189,6 +200,38 @@ function renderMetrics(items) {
         .join('');
 
     return `<div class="metrics">${cards}</div>`;
+}
+
+function renderNavigation(activeView, activeMode = currentMode) {
+    $('tabs').innerHTML = NAV_ITEMS
+        .map((item) => {
+            const isActive = item.mode !== undefined
+                ? activeView === 'workspace' && activeMode === item.mode
+                : activeView === item.view;
+            const action = item.mode !== undefined
+                ? `data-tab="${item.mode}"`
+                : `data-view="${item.view}"`;
+            return `<button type="button" class="nav-link${isActive ? ' active' : ''}" aria-label="${item.label}" title="${item.label}" ${action} ${isActive ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${item.icon}</svg><span>${item.label}</span></button>`;
+        })
+        .join('');
+}
+
+function showPlatformView(view) {
+    const isPresentation = view === 'presentation';
+    $('landing-screen').hidden = !isPresentation;
+    $('app-shell').hidden = isPresentation;
+    if (isPresentation) {
+        return;
+    }
+
+    $('home-screen').hidden = view !== 'home';
+    $('workspace-screen').hidden = view !== 'workspace';
+    $('about-screen').hidden = view !== 'about';
+    const breadcrumb = view === 'workspace'
+        ? TAB_NAMES[currentMode]
+        : view === 'about' ? 'Acerca de la plataforma' : 'Inicio';
+    $('view-breadcrumb').textContent = breadcrumb;
+    renderNavigation(view);
 }
 
 // =============================================================================
@@ -566,7 +609,7 @@ function syncAssignmentStateFromDom() {
 }
 
 function switchTab(mode, options = {}) {
-    if (currentMode !== mode && newExerciseModes.has(currentMode)
+    if (currentMode !== mode
         && currentMode !== MODES.TRANSPORT && currentMode !== MODES.ASSIGNMENT) {
         const draft = { rows: readInputRows() };
         if (currentMode === MODES.CRASHING) draft.target = $('target')?.value ?? '';
@@ -580,10 +623,7 @@ function switchTab(mode, options = {}) {
     }
 
     currentMode = mode;
-
-    $('tabs').innerHTML = TAB_ORDER
-        .map((tabMode) => `<button class="${mode === tabMode ? 'active' : ''}" data-tab="${tabMode}">${TAB_NAMES[tabMode]}</button>`)
-        .join('');
+    showPlatformView('workspace');
 
     $('heading').textContent = TAB_NAMES[mode];
     $('desc').textContent = TAB_DESCRIPTIONS[mode];
@@ -2431,12 +2471,56 @@ $('reset').addEventListener('click', () => switchTab(currentMode, { resetData: t
 $('solve').addEventListener('click', handleSolve);
 $('print').addEventListener('click', () => window.print());
 
-$('tabs').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-tab]');
-    if (button) {
+document.addEventListener('click', (event) => {
+    const viewButton = event.target.closest('[data-view]');
+    if (viewButton) {
+        showPlatformView(viewButton.dataset.view);
+        if (window.innerWidth <= 680) {
+            $('sidebar').classList.remove('mobile-open');
+            $('sidebar-backdrop').classList.remove('visible');
+        }
+        return;
+    }
+
+    const modeButton = event.target.closest('[data-tab]');
+    if (modeButton) {
         if (currentMode === MODES.TRANSPORT) syncTransportStateFromDom();
         if (currentMode === MODES.ASSIGNMENT) syncAssignmentStateFromDom();
-        switchTab(Number(button.dataset.tab));
+        switchTab(Number(modeButton.dataset.tab));
+        if (window.innerWidth <= 680) {
+            $('sidebar').classList.remove('mobile-open');
+            $('sidebar-backdrop').classList.remove('visible');
+        }
+    }
+});
+
+$('enter-platform').addEventListener('click', () => showPlatformView('home'));
+$('sidebar-collapse').addEventListener('click', () => {
+    const shell = $('app-shell');
+    let collapsed;
+    if (window.innerWidth <= 900) {
+        shell.classList.remove('sidebar-collapsed');
+        const expanded = shell.classList.toggle('sidebar-expanded');
+        collapsed = !expanded;
+    } else {
+        shell.classList.remove('sidebar-expanded');
+        collapsed = shell.classList.toggle('sidebar-collapsed');
+    }
+    $('sidebar-collapse').setAttribute('aria-label', collapsed ? 'Expandir menú' : 'Contraer menú');
+    $('sidebar-collapse').title = collapsed ? 'Expandir menú' : 'Contraer menú';
+});
+$('sidebar-open').addEventListener('click', () => {
+    $('sidebar').classList.add('mobile-open');
+    $('sidebar-backdrop').classList.add('visible');
+});
+$('sidebar-backdrop').addEventListener('click', () => {
+    $('sidebar').classList.remove('mobile-open');
+    $('sidebar-backdrop').classList.remove('visible');
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        $('sidebar').classList.remove('mobile-open');
+        $('sidebar-backdrop').classList.remove('visible');
     }
 });
 
@@ -2562,3 +2646,4 @@ $('out').addEventListener('click', (event) => {
 });
 
 switchTab(MODES.TRANSPORT);
+showPlatformView('presentation');
